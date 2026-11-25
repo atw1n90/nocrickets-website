@@ -179,3 +179,9 @@
 - [x] Gate onboarding booking setup and submitted booking details by appointments, bot type, and plan.
 - [x] Verify appointment and order-intake paths with automated tests.
 - [ ] Redeploy the website and onboarding services in Coolify and verify the live pages.
+
+## Preview Before Payment
+
+- [x] Replace immediate checkout with a bilingual private-preview confirmation.
+- [x] Verify the selected plan and bot configuration are sent in a mocked submission.
+- [ ] Redeploy the onboarding service in Coolify and verify the live confirmation.
