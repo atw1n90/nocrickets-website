@@ -172,3 +172,10 @@
 - [x] Show the localized Meta load failure after 10 seconds without requiring a click.
 - [x] Update automated coverage and run the complete Connect-page test suite.
 - [ ] Deploy to `main` and verify both live pages and their Chrome consoles.
+
+## Appointment-Based Booking 2026-11-25
+
+- [x] Clarify booking-page eligibility in English and Spanish pricing.
+- [x] Gate onboarding booking setup and submitted booking details by appointments, bot type, and plan.
+- [x] Verify appointment and order-intake paths with automated tests.
+- [ ] Redeploy the website and onboarding services in Coolify and verify the live pages.

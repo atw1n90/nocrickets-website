@@ -509,7 +509,7 @@
           <input type="radio" name="plan" value="growth" id="plan-growth" style="margin-top:3px;">
           <div>
             <div id="plan-growth-label" style="font-weight:700;font-size:15px;text-align:left;">Growth — $150/mo</div>
-            <div id="plan-growth-desc" style="font-size:13px;color:var(--color-text-muted);text-align:left;">Bot + lead capture + branded booking page + calendar sync · Website chat + WhatsApp</div>
+            <div id="plan-growth-desc" style="font-size:13px;color:var(--color-text-muted);text-align:left;">Bot + lead capture · Website chat + WhatsApp · Booking page and calendar sync for businesses that take appointments</div>
           </div>
         </label>
         <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;padding:14px 16px;border:2px solid #2E3252;border-radius:8px;transition:border-color 0.2s;" id="plan-pro-wrap">
@@ -727,16 +727,16 @@
       </table>
       <hr class="divider">
       <div class="field">
-        <label id="l-appt">Do you accept appointments, walk-ins, or both?</label>
+        <label id="l-appt">Does your business take appointments?</label>
         <div class="options-group">
           <div class="option-pill"><input type="radio" name="appt" id="a-req" value="Appointments only"><label for="a-req" id="l-a-req">Appointments only</label></div>
-          <div class="option-pill"><input type="radio" name="appt" id="a-walk" value="Walk-ins welcome"><label for="a-walk" id="l-a-walk">Walk-ins welcome</label></div>
-          <div class="option-pill"><input type="radio" name="appt" id="a-both" value="Both"><label for="a-both" id="l-a-both">Both</label></div>
+          <div class="option-pill"><input type="radio" name="appt" id="a-walk" value="Walk-ins welcome"><label for="a-walk" id="l-a-walk">No appointments</label></div>
+          <div class="option-pill"><input type="radio" name="appt" id="a-both" value="Both"><label for="a-both" id="l-a-both">Appointments and walk-ins</label></div>
         </div>
         <div class="field-note" id="appt-note">ℹ️ The bot will collect your customer's preferred appointment time and log it to your leads sheet. You confirm directly with the customer.</div>
       </div>
       <div class="two-col">
-        <div class="field">
+        <div class="field" id="advance-book-field">
           <label for="advance-book" id="l-advance-book">How far in advance do you typically book?</label>
           <input type="text" id="advance-book" placeholder="e.g. 1–2 days, same week…">
         </div>
@@ -751,7 +751,7 @@
 
 
   <!-- S4: BOOKING WORKFLOW -->
-  <div class="section" id="booking-workflow-section">
+  <div class="section" id="booking-workflow-section" style="display:none;">
     <div class="section-head">
       <div class="section-num">04</div>
       <h2 id="s-booking-title">Booking Workflow</h2>
@@ -760,15 +760,15 @@
       <div class="field">
         <label id="l-booking-handle">How should the chatbot handle appointment or booking requests?</label>
         <div class="options-group">
-          <div class="option-pill"><input type="radio" name="booking-workflow" id="bw-link" value="Let customer choose"><label for="bw-link" id="l-bw-link">Let customer choose: book online or contact me</label></div>
+          <div class="option-pill" id="bw-link-option"><input type="radio" name="booking-workflow" id="bw-link" value="Let customer choose"><label for="bw-link" id="l-bw-link">Let customer choose: book online or contact me</label></div>
           <div class="option-pill"><input type="radio" name="booking-workflow" id="bw-request" value="Contact me only"><label for="bw-request" id="l-bw-request">Contact-me only</label></div>
           <div class="option-pill"><input type="radio" name="booking-workflow" id="bw-call" value="Ask customer to call"><label for="bw-call" id="l-bw-call">Ask customer to call</label></div>
           <div class="option-pill"><input type="radio" name="booking-workflow" id="bw-text" value="Ask customer to text"><label for="bw-text" id="l-bw-text">Ask customer to text</label></div>
         </div>
       </div>
-      <div class="field">
+      <div class="field" id="booking-setup-field">
         <label id="l-booking-setup">Booking page setup</label>
-        <div class="field-hint" id="h-booking-setup">For Growth/Pro clients, this maps to the bot's BookingURL field.</div>
+        <div class="field-hint" id="h-booking-setup">Available on Growth and Pro for businesses that take appointments.</div>
         <div class="options-group">
           <div class="option-pill"><input type="radio" name="booking-setup" id="bs-existing" value="Existing booking URL"><label for="bs-existing" id="l-bs-existing">Use existing booking URL</label></div>
           <div class="option-pill"><input type="radio" name="booking-setup" id="bs-nc" value="NoCrickets booking page"><label for="bs-nc" id="l-bs-nc">Create NoCrickets booking page</label></div>
@@ -793,7 +793,7 @@
           <input type="text" id="white-label-domain" placeholder="booking.clientdomain.com">
         </div>
       </div>
-      <div class="field">
+      <div class="field" id="booking-dns-field">
         <label for="domain-access" id="l-domain-access">Domain/DNS access notes</label>
         <div class="field-hint" id="h-domain-access">Who can update DNS if using a white-label booking domain?</div>
         <textarea id="domain-access" rows="2"></textarea>
@@ -1091,7 +1091,7 @@ const T = {
     s5SubHint:'e.g. parking, cancellation policy, payment methods, age requirements, gift cards',
     sBookingTitle:'Booking Workflow', sLeadFieldsTitle:'Information the Bot Should Collect', sEscalationTitle:'Escalation & Safety Rules',
     lBookingHandle:'How should the chatbot handle appointment or booking requests?', lBwLink:'Let customer choose: book online or contact me', lBwRequest:'Contact-me only', lBwCall:'Ask customer to call', lBwText:'Ask customer to text',
-    lBookingSetup:'Booking page setup', hBookingSetup:'For Growth/Pro clients, this maps to the bot\'s BookingURL field.', lBsExisting:'Use existing booking URL', lBsNc:'Create NoCrickets booking page', lBsNone:'No online booking',
+    lBookingSetup:'Booking page setup', hBookingSetup:'Available on Growth and Pro for businesses that take appointments.', lBsExisting:'Use existing booking URL', lBsNc:'Create NoCrickets booking page', lBsNone:'No online booking',
     lBookingUrl:'Existing Booking URL', hBookingUrl:'Calendly, Square, Fresha, Google Calendar booking page, website booking page, etc.', lBookingSubdomain:'Preferred NoCrickets Booking Subdomain', hBookingSubdomain:'Normal clients use booking-clientname.nocrickets.co.', bookingPreviewLabel:'Booking page preview:', bookingPreviewNote:'This preview is for a beauty studio. Your booking page will be personalized to your business.', lWhiteLabelDomain:'White-label Booking Domain', hWhiteLabelDomain:'Optional. Only if they own/control a domain.', lDomainAccess:'Domain/DNS access notes', hDomainAccess:'Who can update DNS if using a white-label booking domain?',
     lBookingNotes:'Booking rules or notes', hBookingNotes:'Example: new clients need consultations, deposits required, confirmations by phone only',
     lLeadFields:'Select the customer information your chatbot should collect', hLeadFields:'Leave anything unchecked if it does not apply.',
@@ -1102,7 +1102,7 @@ const T = {
     submitNote:'Once you submit, your NoCrickets account manager will review your responses and reach out within 3–5 business days to begin building your bot.',
     planLabel:'Select your plan:', planSectionTitle:'Select Your Plan', planHelper:'Choose your plan first so this form only asks for the setup details that apply to you.', proEmailUpsell:'✨ Automated email follow-up is included with Pro. Select Pro above to customize this section, or leave it hidden and upgrade later.',
     planStarterLabel:'Starter — $100/mo', planStarterDesc:'Bot + lead capture · Website chat',
-    planGrowthLabel:'Growth — $150/mo', planGrowthDesc:'Bot + lead capture + branded booking page + calendar sync · Website chat + WhatsApp',
+    planGrowthLabel:'Growth — $150/mo', planGrowthDesc:'Bot + lead capture · Website chat + WhatsApp · Booking page and calendar sync for businesses that take appointments',
     planProLabel:'Pro — $300/mo', planProDesc:'Everything + automated email follow-up + monthly campaigns · Website chat + WhatsApp',
     addonWLLabel:'Add Custom Branding / White-label — <span style="color:var(--color-accent);">+$25 one-time</span>', addonWLDesc:'Unlock the branding section, custom colors, tagline, and white-label presentation', deploymentInfo:'These fields help us safely duplicate the master bot without touching its logic.', lBotSlug:'Suggested Bot Slug', hBotSlug:'Used for internal bot naming and future public links.', lWebhookSource:'Webhook Source Label', hWebhookSource:'Used in the lead sheet to identify this bot/client.',
     btnSubmit:'Submit Questionnaire →',
@@ -1119,8 +1119,8 @@ const T = {
     hBizSocial:'Instagram, Facebook, TikTok, or any other profiles',
     bizSocialPh:'Instagram: https://instagram.com/yourbusiness\nFacebook: https://facebook.com/yourbusiness',
     // S2 labels
-    lAppt:'Do you accept appointments, walk-ins, or both?',
-    lAReq:'Appointments only', lAWalk:'Walk-ins welcome', lABoth:'Both',
+    lAppt:'Does your business take appointments?',
+    lAReq:'Appointments only', lAWalk:'No appointments', lABoth:'Appointments and walk-ins',
     lAdvanceBook:'How far in advance do you typically book?', lAdvanceBookPh:'e.g. 1–2 days, same week…',
     lBlackout:'Upcoming closures or blackout dates?',
     // S3 labels
@@ -1204,7 +1204,7 @@ We look forward to hearing from you!
     s5SubHint:'ej. estacionamiento, política de cancelación, métodos de pago, requisitos de edad, tarjetas de regalo',
     sBookingTitle:'Flujo de Reservas', sLeadFieldsTitle:'Información que el Bot Debe Recopilar', sEscalationTitle:'Reglas de Escalación y Seguridad',
     lBookingHandle:'¿Cómo debe manejar el chatbot las solicitudes de cita o reserva?', lBwLink:'Dejar que el cliente elija: reservar en línea o que lo contacten', lBwRequest:'Solo que lo contacten', lBwCall:'Pedir al cliente que llame', lBwText:'Pedir al cliente que mande texto',
-    lBookingSetup:'Configuración de página de reservas', hBookingSetup:'Para clientes Growth/Pro, esto alimenta el campo BookingURL del bot.', lBsExisting:'Usar URL de reserva existente', lBsNc:'Crear página de reservas NoCrickets', lBsNone:'Sin reserva en línea',
+    lBookingSetup:'Configuración de página de reservas', hBookingSetup:'Disponible en Growth y Pro para negocios que atienden con cita.', lBsExisting:'Usar URL de reserva existente', lBsNc:'Crear página de reservas NoCrickets', lBsNone:'Sin reserva en línea',
     lBookingUrl:'URL de reserva existente', hBookingUrl:'Calendly, Square, Fresha, Google Calendar, página de reserva del sitio web, etc.', lBookingSubdomain:'Subdominio de reservas NoCrickets preferido', hBookingSubdomain:'Clientes normales usan booking-clientname.nocrickets.co.', bookingPreviewLabel:'Vista previa de la página de reservas:', bookingPreviewNote:'Esta vista previa es para un estudio de belleza. Tu página de reservas será personalizada para tu negocio.', lWhiteLabelDomain:'Dominio de reserva marca blanca', hWhiteLabelDomain:'Opcional. Solo si poseen/controlan un dominio.', lDomainAccess:'Notas de acceso DNS/dominio', hDomainAccess:'¿Quién puede actualizar DNS si usan dominio de marca blanca?',
     lBookingNotes:'Reglas o notas de reserva', hBookingNotes:'Ejemplo: clientes nuevos necesitan consulta, depósito requerido, confirmación solo por teléfono',
     lLeadFields:'Selecciona la información del cliente que debe recopilar el chatbot', hLeadFields:'Deja sin marcar lo que no aplica.',
@@ -1215,7 +1215,7 @@ We look forward to hearing from you!
     submitNote:'Una vez enviado, tu gestor de cuenta de NoCrickets revisará tus respuestas y se pondrá en contacto en 3–5 días hábiles para comenzar a construir tu bot.',
     planLabel:'Selecciona tu plan:', planSectionTitle:'Selecciona Tu Plan', planHelper:'Elige tu plan primero para que este formulario solo pida los detalles que aplican a ti.', proEmailUpsell:'✨ El seguimiento automático por correo está incluido con Pro. Selecciona Pro arriba para personalizar esta sección, o déjala oculta y actualiza después.',
     planStarterLabel:'Starter — $100/mes', planStarterDesc:'Bot + captura de leads · Chat en tu sitio web',
-    planGrowthLabel:'Growth — $150/mes', planGrowthDesc:'Bot + leads + página de reservas con tu marca + calendario · Chat en tu sitio web + WhatsApp',
+    planGrowthLabel:'Growth — $150/mes', planGrowthDesc:'Bot + captura de contactos · Chat en tu sitio web + WhatsApp · Página de reservas y sincronización de calendario para negocios que atienden con cita',
     planProLabel:'Pro — $300/mes', planProDesc:'Todo lo anterior + seguimiento automático por correo + campañas mensuales · Chat en tu sitio web + WhatsApp',
     addonWLLabel:'Agregar Branding Personalizado / Marca Blanca — <span style="color:var(--color-accent);">+$25 una vez</span>', addonWLDesc:'Desbloquea la sección de marca, colores, eslogan y presentación sin marca NoCrickets', deploymentInfo:'Estos campos nos ayudan a duplicar el bot maestro sin tocar la lógica.', lBotSlug:'Slug sugerido del bot', hBotSlug:'Usado para nombre interno del bot y futuros enlaces públicos.', lWebhookSource:'Etiqueta de Webhook Source', hWebhookSource:'Usada en la hoja de leads para identificar este bot/cliente.',
     btnSubmit:'Enviar Cuestionario →',
@@ -1232,8 +1232,8 @@ We look forward to hearing from you!
     hBizSocial:'Instagram, Facebook, TikTok u otros perfiles',
     bizSocialPh:'Instagram: https://instagram.com/tunegocio\nFacebook: https://facebook.com/tunegocio',
     // S2 labels
-    lAppt:'¿Aceptas citas, clientes sin cita, o ambos?',
-    lAReq:'Solo con cita', lAWalk:'Sin cita bienvenido', lABoth:'Ambos',
+    lAppt:'¿Tu negocio atiende con cita?',
+    lAReq:'Solo con cita', lAWalk:'No atendemos con cita', lABoth:'Con y sin cita',
     lAdvanceBook:'¿Con cuánta anticipación reservas normalmente?', lAdvanceBookPh:'ej. 1–2 días, misma semana…',
     lBlackout:'¿Próximos cierres o fechas no disponibles?',
     // S3 labels
@@ -1503,27 +1503,52 @@ function getServiceSummary() {
 function handleBotTypeChange() {
   const selected = document.querySelector('input[name="bot-type"]:checked')?.value || '';
   const orderSection = document.getElementById('order-intake-section');
-  const bookingSection = document.getElementById('booking-workflow-section');
-  if (selected === 'order_intake') {
-    orderSection.style.display = 'block';
-    bookingSection.style.display = 'none';
-  } else if (selected === 'booking') {
-    orderSection.style.display = 'none';
-    bookingSection.style.display = 'block';
-  } else {
-    orderSection.style.display = 'none';
-    bookingSection.style.display = 'block';
+  orderSection.style.display = selected === 'order_intake' ? 'block' : 'none';
+  toggleConditionalSections();
+}
+
+function acceptsAppointments(appointments, botType) {
+  return ['Appointments only', 'Both'].includes(appointments)
+    && !['order_intake', 'faq_info'].includes(botType);
+}
+
+function canSetUpBookingPage(plan, appointments, botType) {
+  return ['growth', 'pro'].includes(plan) && acceptsAppointments(appointments, botType);
+}
+
+function applyBookingEligibility(formData) {
+  const { selectedPlan, appointments, botType } = formData;
+  const hasAppointments = acceptsAppointments(appointments, botType);
+  const eligible = canSetUpBookingPage(selectedPlan, appointments, botType);
+  if (!hasAppointments) {
+    formData.advanceBooking = '';
+    formData.bookingNotes = '';
+    formData.bookingWorkflow = '';
+  }
+  if (!eligible) {
+    formData.bookingSetupType = '';
+    if (formData.bookingWorkflow === 'Let customer choose') formData.bookingWorkflow = '';
+  }
+  if (formData.bookingSetupType !== 'Existing booking URL') formData.bookingUrl = '';
+  if (formData.bookingSetupType !== 'NoCrickets booking page') {
+    formData.bookingSubdomain = '';
+    formData.whiteLabelBookingDomain = '';
+    formData.domainAccess = '';
   }
 }
 
 function deriveBookingMode(formData) {
+  if (!acceptsAppointments(formData.appointments, formData.botType)) return 'not_applicable';
+  if (!canSetUpBookingPage(formData.selectedPlan, formData.appointments, formData.botType)) return 'callback';
   const workflow = String(formData.bookingWorkflow || '').toLowerCase();
-  const setup = String(formData.bookingSetupType || '').toLowerCase();
-  if (workflow.includes('contact') || workflow.includes('call') || workflow.includes('text') || setup.includes('no online')) return 'callback';
+  const setup = formData.bookingSetupType;
+  if (workflow.includes('contact') || workflow.includes('call') || workflow.includes('text')) return 'callback';
+  if (setup !== 'NoCrickets booking page' && !(setup === 'Existing booking URL' && formData.bookingUrl?.trim())) return 'callback';
   return 'link';
 }
 
 function deriveBookingUrl(formData) {
+  if (deriveBookingMode(formData) !== 'link') return '';
   const whiteLabelDomain = normalizeDomain(formData.whiteLabelBookingDomain);
   if (whiteLabelDomain) return urlFromDomainOrUrl(whiteLabelDomain);
   if (formData.bookingUrl) return urlFromDomainOrUrl(formData.bookingUrl);
@@ -1553,9 +1578,9 @@ function updateBookingPreview() {
   preview.innerHTML = `<div>${dict.bookingPreviewLabel} <a href="${previewUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--green);text-decoration:underline;">${previewUrl}</a></div><div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.45;">${dict.bookingPreviewNote}</div>`;
 }
 
-function buildFeatureFlags(plan, whiteLabelAddon) {
+function buildFeatureFlags(plan, whiteLabelAddon, createBookingPage) {
   const flags = { lead_capture: true, booking_page: false, calendar_sync: false, automated_followup: false, white_label: false, custom_branding: false, analytics: true };
-  if (plan === 'growth' || plan === 'pro') { flags.booking_page = true; flags.calendar_sync = true; }
+  if (createBookingPage) { flags.booking_page = true; flags.calendar_sync = true; }
   if (plan === 'pro') { flags.automated_followup = true; }
   if (whiteLabelAddon) { flags.white_label = true; flags.custom_branding = true; }
   return flags;
@@ -1668,7 +1693,7 @@ function buildBotConfig(formData, plan, whiteLabelAddon) {
       master_bot_name: 'Universal Typebot Leads+Booking',
       master_typebot_id: 'cmqhbxbwy00031fmhkbbt5vn9'
     },
-    features: buildFeatureFlags(plan, whiteLabelAddon),
+    features: buildFeatureFlags(plan, whiteLabelAddon, bookingMode === 'link' && formData.bookingSetupType === 'NoCrickets booking page'),
     aiConfiguration: {
       maxAiCallsPerSession: getRecommendedMaxAICalls(formData.bizType),
       languagePersistence: true,
@@ -1685,7 +1710,7 @@ function buildBotConfig(formData, plan, whiteLabelAddon) {
       natural_greeting: formData.naturalGreeting || '',
       lead_fields: getCheckedValues('lead-fields'),
       custom_lead_fields: formData.customLeadFields || '',
-      preferred_action_runtime_values: ['book_online', 'contact_me']
+      preferred_action_runtime_values: bookingMode === 'link' ? ['book_online', 'contact_me'] : ['contact_me']
     },
     booking: {
       workflow: formData.bookingWorkflow || '',
@@ -1870,6 +1895,7 @@ async function handleSubmit(e) {
   try {
     const formData = collectFormData();
     formData.selectedPlan = selectedPlan.value;
+    applyBookingEligibility(formData);
     const whiteLabelAddon = document.getElementById('addon-whitelabel')?.checked || false;
     formData.whiteLabelAddon = whiteLabelAddon ? 'Yes' : 'No';
     formData.bookingMode = deriveBookingMode(formData);
@@ -1913,8 +1939,18 @@ function toggleConditionalSections() {
   const brandingAddon = document.getElementById('addon-whitelabel');
   const bookingUrlField = document.getElementById('booking-url-field');
   const bookingDomainFields = document.getElementById('booking-domain-fields');
-  const bookingWorkflow = document.querySelector('input[name="booking-workflow"]:checked')?.value || '';
   const bookingSetupType = document.querySelector('input[name="booking-setup"]:checked')?.value || '';
+  const appointments = document.querySelector('input[name="appt"]:checked')?.value || '';
+  const botType = document.querySelector('input[name="bot-type"]:checked')?.value || '';
+  const hasAppointments = acceptsAppointments(appointments, botType);
+  const canSetUpPage = canSetUpBookingPage(selectedPlan, appointments, botType);
+  const showNewPage = canSetUpPage && bookingSetupType === 'NoCrickets booking page';
+  document.getElementById('appt-note').style.display = hasAppointments ? '' : 'none';
+  document.getElementById('advance-book-field').style.display = hasAppointments ? '' : 'none';
+  document.getElementById('booking-workflow-section').style.display = hasAppointments ? 'block' : 'none';
+  document.getElementById('bw-link-option').style.display = canSetUpPage ? '' : 'none';
+  document.getElementById('booking-setup-field').style.display = canSetUpPage ? '' : 'none';
+  document.getElementById('booking-dns-field').style.display = showNewPage ? '' : 'none';
   const urgentDetails = document.getElementById('urgent-details');
   const urgentHas = document.querySelector('input[name="urgent-has"]:checked')?.value || '';
 
@@ -1929,10 +1965,12 @@ function toggleConditionalSections() {
   }
 
   if (bookingUrlField) {
-    bookingUrlField.style.display = bookingSetupType === 'Existing booking URL' ? 'block' : 'none';
+    const showExisting = canSetUpPage && bookingSetupType === 'Existing booking URL';
+    bookingUrlField.style.display = showExisting ? 'block' : 'none';
+    document.getElementById('booking-url').disabled = !showExisting;
   }
   if (bookingDomainFields) {
-    bookingDomainFields.style.display = bookingSetupType === 'No online booking' ? 'none' : 'grid';
+    bookingDomainFields.style.display = showNewPage ? 'grid' : 'none';
   }
   updateBookingPreview();
 
@@ -1941,7 +1979,7 @@ function toggleConditionalSections() {
   }
 }
 
-toggleConditionalSections();
+handleBotTypeChange();
 
 // Plan selector highlight
 document.querySelectorAll('input[name="plan"]').forEach(radio => {
@@ -1958,7 +1996,7 @@ document.querySelectorAll('input[name="plan"]').forEach(radio => {
 
 
 document.getElementById('addon-whitelabel')?.addEventListener('change', toggleConditionalSections);
-document.querySelectorAll('input[name="booking-workflow"]').forEach(radio => {
+document.querySelectorAll('input[name="booking-workflow"], input[name="appt"]').forEach(radio => {
   radio.addEventListener('change', toggleConditionalSections);
 });
 document.querySelectorAll('input[name="urgent-has"]').forEach(radio => {
