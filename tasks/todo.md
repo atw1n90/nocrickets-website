@@ -185,3 +185,16 @@
 - [x] Replace immediate checkout with a bilingual private-preview confirmation.
 - [x] Verify the selected plan and bot configuration are sent in a mocked submission.
 - [ ] Redeploy the onboarding service in Coolify and verify the live confirmation.
+
+## Preserve Onboarding Entries on Language Switch
+
+- [x] Translate hours and service labels in place, and preserve customized email text.
+- [x] Verify both forms retain entered values when switching languages.
+
+## Onboarding Submission Recovery
+
+- [x] Verify Turnstile in Apps Script and save accepted submissions to Sheet1.
+- [x] Send the admin a PDF and bot-config JSON after saving.
+- [x] Confirm saves from both forms and provide a local download when confirmation fails.
+- [x] Verify with simulated submissions.
+- [ ] Deploy the coordinated Apps Script and Coolify updates and verify with an approved live test.

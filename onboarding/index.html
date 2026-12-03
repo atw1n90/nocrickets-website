@@ -1063,6 +1063,8 @@ A: We ask for 24 hours notice."></textarea>
   <div class="submit-wrap">
     <p id="submit-note">Once you submit, your NoCrickets account manager will review your responses and reach out within 3–5 business days to begin building your bot.</p>
     <button type="submit" class="btn-submit" id="btn-submit">Submit Questionnaire →</button>
+    <div id="onboarding-verification"></div>
+    <button type="button" id="download-answers" hidden>Download my answers</button>
     <div class="success-msg" id="success-msg" role="status">
       <strong id="success-title">We received your questionnaire!</strong>
       <p id="success-detail">We’ll build a private preview of your bot and send it to you for review. Once you approve it, we’ll send your payment link. We’ll launch your bot after payment.</p>
@@ -1076,6 +1078,8 @@ A: We ask for 24 hours notice."></textarea>
   NoCrickets is a DBA of Caelum Group Ventures LLC · 5900 Balcones Drive STE 100, Austin, TX 78731
 </footer>
 
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="/submission.js"></script>
 <script>
 const T = {
   en: {
@@ -1109,7 +1113,8 @@ const T = {
     btnSubmit:'Submit Questionnaire →',
     successTitle:'We received your questionnaire!',
     successDetail:'We’ll build a private preview of your bot and send it to you for review. Once you approve it, we’ll send your payment link. We’ll launch your bot after payment.',
-    submitError:'Something went wrong. Please try again.',
+    submitError:'We could not confirm that your answers were saved. Download a copy or try again.',
+    downloadAnswers:'Download my answers',
     consult:'Requires consultation?', consultY:'Yes', consultN:'No',
     apptNote:'ℹ️ The bot will collect your customer\'s preferred appointment time and log it to your leads sheet. You confirm directly with the customer.',
     addService:'+ Add Service',
@@ -1224,7 +1229,8 @@ We look forward to hearing from you!
     btnSubmit:'Enviar Cuestionario →',
     successTitle:'¡Recibimos tu cuestionario!',
     successDetail:'Prepararemos una vista previa privada de tu bot y te la enviaremos para que la revises. Una vez que la apruebes, te enviaremos el enlace de pago. Activaremos tu bot después del pago.',
-    submitError:'Ocurrió un error. Inténtalo de nuevo.',
+    submitError:'No pudimos confirmar que se guardaron tus respuestas. Descarga una copia o vuelve a intentarlo.',
+    downloadAnswers:'Descargar mis respuestas',
     consult:'¿Requiere consulta?', consultY:'Sí', consultN:'No',
     apptNote:'ℹ️ El bot recopilará el horario preferido de tu cliente y lo registrará en tu hoja de leads. Tú confirmas directamente con el cliente.',
     addService:'+ Agregar Servicio',
@@ -1315,7 +1321,12 @@ let currentLang = 'en';
 function buildHours(lang) {
   const t = T[lang];
   const tbody = document.getElementById('hours-body');
-  tbody.innerHTML = '';
+  if (tbody.rows.length) {
+    t.days.forEach((day, index) => {
+      tbody.rows[index].cells[0].textContent = day;
+    });
+    return;
+  }
   t.days.forEach((day) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${day}</td><td><input type="text" placeholder="9:00 AM" style="width:100%;"></td><td><input type="text" placeholder="6:00 PM" style="width:100%;"></td><td style="text-align:center;"><input type="checkbox"></td>`;
@@ -1334,18 +1345,33 @@ function makeServiceRow(placeholder, t) {
 function buildServices(lang) {
   const t = T[lang];
   const container = document.getElementById('services-rows');
-  container.innerHTML = '';
-  const placeholders = t.svcPlaceholders;
-  for (let i = 0; i < 8; i++) {
-    container.appendChild(makeServiceRow(placeholders[i], t));
+  if (!container.dataset.initialized) {
+    t.svcPlaceholders.forEach(placeholder => {
+      container.appendChild(makeServiceRow(placeholder, t));
+    });
+    container.dataset.initialized = 'true';
   }
+  container.querySelectorAll('.service-row').forEach((row, index) => {
+    row.querySelector('input').placeholder = servicePlaceholder(lang, index);
+    const options = row.querySelector('select').options;
+    [t.consult, t.consultY, t.consultN].forEach((label, i) => {
+      options[i].textContent = label;
+    });
+    row.querySelector('button').title = lang === 'es' ? 'Eliminar' : 'Remove';
+  });
+}
+
+function servicePlaceholder(lang, index) {
+  return T[lang].svcPlaceholders[index] || `${lang === 'es' ? 'Servicio' : 'Service'} ${index + 1}`;
 }
 
 function addServiceRow() {
   const t = T[currentLang];
   const container = document.getElementById('services-rows');
-  const count = container.querySelectorAll('.service-row').length + 1;
-  container.appendChild(makeServiceRow(`Service ${count}`, t));
+  const index = container.querySelectorAll('.service-row').length;
+  const row = makeServiceRow(servicePlaceholder(currentLang, index), t);
+  row.querySelector('button').title = currentLang === 'es' ? 'Eliminar' : 'Remove';
+  container.appendChild(row);
 }
 
 function applyLang(lang) {
@@ -1360,6 +1386,7 @@ function applyLang(lang) {
     'th-day': t.thDay, 'th-open': t.thOpen, 'th-close': t.thClose, 'th-closed': t.thClosed,
     's5-hint': t.s5Hint, 'submit-note': t.submitNote, 'btn-submit': t.btnSubmit,
     'success-title': t.successTitle, 'success-detail': t.successDetail,
+    'download-answers': t.downloadAnswers,
     'appt-note': t.apptNote, 'add-service-btn': t.addService,
     'l-booking-handle': t.lBookingHandle, 'l-bw-link': t.lBwLink, 'l-bw-request': t.lBwRequest, 'l-bw-call': t.lBwCall, 'l-bw-text': t.lBwText,
     'l-booking-setup': t.lBookingSetup, 'h-booking-setup': t.hBookingSetup, 'l-bs-existing': t.lBsExisting, 'l-bs-nc': t.lBsNc, 'l-bs-none': t.lBsNone,
@@ -1448,9 +1475,13 @@ function applyLang(lang) {
   const s5sub = document.getElementById('s5-sub-hint');
   if (s5sub) s5sub.innerHTML = t.s5SubHint;
 
-  // Update email template textarea
+  // Translate the suggested email until the client customizes it.
   const emailEl = document.getElementById('email-content');
-  if (emailEl) emailEl.value = t.emailTemplate;
+  if (emailEl) {
+    const usesDefault = emailEl.value === emailEl.defaultValue;
+    emailEl.defaultValue = t.emailTemplate;
+    if (usesDefault) emailEl.value = t.emailTemplate;
+  }
 
   updateBookingPreview();
   buildHours(lang);
@@ -1873,6 +1904,9 @@ function collectFormData() {
   };
 }
 
+let submissionId;
+let submissionFingerprint;
+
 async function handleSubmit(e) {
   e.preventDefault();
   const btn = document.getElementById('btn-submit');
@@ -1903,15 +1937,38 @@ async function handleSubmit(e) {
     formData.mapperSafeJson = JSON.stringify(botConfig.mapperSafeValues, null, 2);
     formData.botConfig = botConfig;
     formData.botConfigJson = JSON.stringify(botConfig, null, 2);
-    const response = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(formData) });
+    const fingerprint = JSON.stringify(formData, (key, value) => {
+      if (key === 'submitted_at') return undefined;
+      if (key === 'botConfigJson') return undefined;
+      return value;
+    });
+    if (submissionFingerprint !== fingerprint) {
+      submissionId = crypto.randomUUID();
+      submissionFingerprint = fingerprint;
+    }
+    const downloadButton = document.getElementById('download-answers');
+    downloadButton.onclick = () => downloadOnboardingAnswers(formData);
+    const turnstileToken = await verifyOnboardingVisitor(currentLang);
+    const response = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ ...formData, submissionId, turnstileToken }),
+      signal: AbortSignal.timeout(60000)
+    });
     if (!response.ok) throw new Error('Questionnaire submission failed');
+    const result = await response.json();
+    if (result.status !== 'ok' || !Number.isInteger(result.row) || result.row < 2) {
+      throw new Error('Questionnaire save not confirmed');
+    }
 
     document.getElementById('success-msg').style.display = 'block';
     btn.style.display = 'none';
     document.getElementById('submit-note').style.display = 'none';
+    downloadButton.hidden = result.backupSent === true;
   } catch (err) {
     btn.disabled = false;
     btn.textContent = T[currentLang].btnSubmit;
+    const downloadButton = document.getElementById('download-answers');
+    if (downloadButton.onclick) downloadButton.hidden = false;
     alert(T[currentLang].submitError);
   }
 }

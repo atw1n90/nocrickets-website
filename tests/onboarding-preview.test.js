@@ -18,18 +18,28 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     const endpoint = script.match(/^const SCRIPT_URL = .+;$/m)[0];
     const translations = script.slice(script.indexOf('const T ='), script.indexOf('let currentLang ='));
     for (const lang of ['en', 'es']) {
-      for (const ok of [true, false]) {
+      for (const outcome of ['saved', 'saved-without-email', 'rejected', 'http-error', 'challenge-error']) {
+        const saved = outcome.startsWith('saved');
         const elements = {
           'btn-submit': { style: {} },
           'success-msg': { style: { display: 'none' } },
           'submit-note': { style: {} },
+          'download-answers': { hidden: true },
           'addon-whitelabel': { checked: false }
         };
         const sent = [];
         const alerts = [];
+        const downloads = [];
         const botConfig = { mapperSafeValues: { BusinessName: 'Example Parts' } };
         const sandbox = vm.createContext({
           currentLang: lang,
+          crypto: require('node:crypto'),
+          AbortSignal,
+          downloadOnboardingAnswers: data => downloads.push(data),
+          verifyOnboardingVisitor: async () => {
+            if (outcome === 'challenge-error') throw new Error('Verification failed');
+            return 'sample-verification-token';
+          },
           document: {
             getElementById: id => elements[id],
             querySelector: () => ({ value: 'growth' })
@@ -44,21 +54,36 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
           alert: message => alerts.push(message),
           fetch: async (url, request) => {
             sent.push({ url, method: request.method, body: JSON.parse(request.body) });
-            return { ok };
+            return {
+              ok: outcome !== 'http-error',
+              json: async () => saved
+                ? { status: 'ok', row: 2, backupSent: outcome === 'saved' }
+                : { status: 'error' }
+            };
           }
         });
-        vm.runInContext([endpoint, translations, handler].join('\n'), sandbox);
+        vm.runInContext([endpoint, translations, 'let submissionId, submissionFingerprint;', handler].join('\n'), sandbox);
         await sandbox.handleSubmit({ preventDefault() {} });
-        assert.equal(sent.length, 1);
-        assert.match(sent[0].url, /^https:\/\/script\.google\.com\//);
-        assert.equal(sent[0].method, 'POST');
-        assert.equal(sent[0].body.selectedPlan, 'growth');
-        assert.deepEqual(sent[0].body.botConfig, botConfig);
-        assert.equal(elements['success-msg'].style.display, ok ? 'block' : 'none');
-        assert.equal(elements['btn-submit'].disabled, ok);
-        assert.deepEqual(alerts, ok ? [] : [lang === 'es'
-          ? 'Ocurrió un error. Inténtalo de nuevo.'
-          : 'Something went wrong. Please try again.']);
+        assert.equal(sent.length, outcome === 'challenge-error' ? 0 : 1);
+        if (sent.length) {
+          assert.match(sent[0].url, /^https:\/\/script\.google\.com\//);
+          assert.equal(sent[0].method, 'POST');
+          assert.equal(sent[0].body.selectedPlan, 'growth');
+          assert.equal(sent[0].body.turnstileToken, 'sample-verification-token');
+          assert.deepEqual(sent[0].body.botConfig, botConfig);
+        }
+        assert.equal(elements['success-msg'].style.display, saved ? 'block' : 'none');
+        assert.equal(elements['btn-submit'].disabled, saved);
+        assert.equal(elements['download-answers'].hidden, outcome === 'saved');
+        if (!saved) {
+          elements['download-answers'].onclick();
+          assert.equal(downloads[0].selectedPlan, 'growth');
+          assert.deepEqual(downloads[0].botConfig, botConfig);
+          assert.equal(downloads[0].turnstileToken, undefined);
+        }
+        assert.deepEqual(alerts, saved ? [] : [lang === 'es'
+          ? 'No pudimos confirmar que se guardaron tus respuestas. Descarga una copia o vuelve a intentarlo.'
+          : 'We could not confirm that your answers were saved. Download a copy or try again.']);
       }
     }
   });
