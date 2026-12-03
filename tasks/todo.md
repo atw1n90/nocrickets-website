@@ -198,3 +198,9 @@
 - [x] Confirm saves from both forms and provide a local download when confirmation fails.
 - [x] Verify with simulated submissions.
 - [ ] Deploy the coordinated Apps Script and Coolify updates and verify with an approved live test.
+
+## Onboarding Failure Messages
+
+- [x] Distinguish browser verification, server verification, and unconfirmed saves in both languages.
+- [x] Verify each failure keeps the local recovery download available.
+- [ ] Verify the failure message on the live form after the manual onboarding redeploy.

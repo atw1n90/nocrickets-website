@@ -18,17 +18,17 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     const endpoint = script.match(/^const SCRIPT_URL = .+;$/m)[0];
     const translations = script.slice(script.indexOf('const T ='), script.indexOf('let currentLang ='));
     for (const lang of ['en', 'es']) {
-      for (const outcome of ['saved', 'saved-without-email', 'rejected', 'http-error', 'challenge-error']) {
+      for (const outcome of ['saved', 'saved-without-email', 'rejected', 'http-error', 'challenge-error', 'verification-rejected']) {
         const saved = outcome.startsWith('saved');
         const elements = {
           'btn-submit': { style: {} },
           'success-msg': { style: { display: 'none' } },
           'submit-note': { style: {} },
+          'submission-error': { hidden: true, dataset: {} },
           'download-answers': { hidden: true },
           'addon-whitelabel': { checked: false }
         };
         const sent = [];
-        const alerts = [];
         const downloads = [];
         const botConfig = { mapperSafeValues: { BusinessName: 'Example Parts' } };
         const sandbox = vm.createContext({
@@ -51,14 +51,13 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
           getServiceNames: () => [],
           collectStructuredServices: () => [],
           buildBotConfig: () => botConfig,
-          alert: message => alerts.push(message),
           fetch: async (url, request) => {
             sent.push({ url, method: request.method, body: JSON.parse(request.body) });
             return {
               ok: outcome !== 'http-error',
               json: async () => saved
                 ? { status: 'ok', row: 2, backupSent: outcome === 'saved' }
-                : { status: 'error' }
+                : { status: 'error', reason: outcome === 'verification-rejected' ? 'verification' : undefined }
             };
           }
         });
@@ -81,9 +80,17 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
           assert.deepEqual(downloads[0].botConfig, botConfig);
           assert.equal(downloads[0].turnstileToken, undefined);
         }
-        assert.deepEqual(alerts, saved ? [] : [lang === 'es'
-          ? 'No pudimos confirmar que se guardaron tus respuestas. Descarga una copia o vuelve a intentarlo.'
-          : 'We could not confirm that your answers were saved. Download a copy or try again.']);
+        const error = elements['submission-error'];
+        assert.equal(error.hidden, saved);
+        if (!saved) {
+          const expectedKey = {
+            'challenge-error': 'verificationError',
+            'verification-rejected': 'verificationRejected'
+          }[outcome] || 'submitError';
+          assert.equal(error.dataset.message, expectedKey);
+          assert.equal(error.textContent, vm.runInContext(`T.${lang}.${expectedKey}`, sandbox));
+          assert.ok(error.textContent);
+        }
       }
     }
   });

@@ -1064,6 +1064,7 @@ A: We ask for 24 hours notice."></textarea>
     <p id="submit-note">Once you submit, your NoCrickets account manager will review your responses and reach out within 3–5 business days to begin building your bot.</p>
     <button type="submit" class="btn-submit" id="btn-submit">Submit Questionnaire →</button>
     <div id="onboarding-verification"></div>
+    <p id="submission-error" role="alert" hidden></p>
     <button type="button" id="download-answers" hidden>Download my answers</button>
     <div class="success-msg" id="success-msg" role="status">
       <strong id="success-title">We received your questionnaire!</strong>
@@ -1114,6 +1115,8 @@ const T = {
     successTitle:'We received your questionnaire!',
     successDetail:'We’ll build a private preview of your bot and send it to you for review. Once you approve it, we’ll send your payment link. We’ll launch your bot after payment.',
     submitError:'We could not confirm that your answers were saved. Download a copy or try again.',
+    verificationError:'The browser could not complete the Cloudflare security check. Your answers were not sent.',
+    verificationRejected:'The server did not accept the Cloudflare security check. Your answers were not saved.',
     downloadAnswers:'Download my answers',
     consult:'Requires consultation?', consultY:'Yes', consultN:'No',
     apptNote:'ℹ️ The bot will collect your customer\'s preferred appointment time and log it to your leads sheet. You confirm directly with the customer.',
@@ -1230,6 +1233,8 @@ We look forward to hearing from you!
     successTitle:'¡Recibimos tu cuestionario!',
     successDetail:'Prepararemos una vista previa privada de tu bot y te la enviaremos para que la revises. Una vez que la apruebes, te enviaremos el enlace de pago. Activaremos tu bot después del pago.',
     submitError:'No pudimos confirmar que se guardaron tus respuestas. Descarga una copia o vuelve a intentarlo.',
+    verificationError:'El navegador no pudo completar la verificación de seguridad de Cloudflare. Tus respuestas no se enviaron.',
+    verificationRejected:'El servidor rechazó la verificación de seguridad de Cloudflare. Tus respuestas no se guardaron.',
     downloadAnswers:'Descargar mis respuestas',
     consult:'¿Requiere consulta?', consultY:'Sí', consultN:'No',
     apptNote:'ℹ️ El bot recopilará el horario preferido de tu cliente y lo registrará en tu hoja de leads. Tú confirmas directamente con el cliente.',
@@ -1459,6 +1464,10 @@ function applyLang(lang) {
     const el = document.getElementById(id);
     if (el && val) el.innerHTML = val;
   });
+  const submissionError = document.getElementById('submission-error');
+  if (submissionError?.dataset.message) {
+    submissionError.textContent = t[submissionError.dataset.message];
+  }
 
   // Update placeholders
   const phs = {
@@ -1921,6 +1930,9 @@ async function handleSubmit(e) {
 
   btn.disabled = true;
   btn.textContent = '…';
+  const submissionError = document.getElementById('submission-error');
+  submissionError.hidden = true;
+  let errorMessage = 'submitError';
   try {
     const formData = collectFormData();
     formData.selectedPlan = selectedPlan.value;
@@ -1949,7 +1961,9 @@ async function handleSubmit(e) {
     }
     const downloadButton = document.getElementById('download-answers');
     downloadButton.onclick = () => downloadOnboardingAnswers(formData);
+    errorMessage = 'verificationError';
     const turnstileToken = await verifyOnboardingVisitor(currentLang);
+    errorMessage = 'submitError';
     const response = await fetch(SCRIPT_URL, {
       method: 'POST',
       body: JSON.stringify({ ...formData, submissionId, turnstileToken }),
@@ -1957,6 +1971,9 @@ async function handleSubmit(e) {
     });
     if (!response.ok) throw new Error('Questionnaire submission failed');
     const result = await response.json();
+    if (result.status === 'error' && result.reason === 'verification') {
+      errorMessage = 'verificationRejected';
+    }
     if (result.status !== 'ok' || !Number.isInteger(result.row) || result.row < 2) {
       throw new Error('Questionnaire save not confirmed');
     }
@@ -1970,7 +1987,9 @@ async function handleSubmit(e) {
     btn.textContent = T[currentLang].btnSubmit;
     const downloadButton = document.getElementById('download-answers');
     if (downloadButton.onclick) downloadButton.hidden = false;
-    alert(T[currentLang].submitError);
+    submissionError.dataset.message = errorMessage;
+    submissionError.textContent = T[currentLang][errorMessage];
+    submissionError.hidden = false;
   }
 }
 
