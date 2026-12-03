@@ -1,6 +1,6 @@
 # NoCrickets onboarding submission rollout
 
-The public forms and Apps Script v1.7 use the same Turnstile workflow. Coordinate the Apps Script deployment with the Coolify onboarding redeploy. Keep Apps Script source outside the public onboarding directory.
+The public forms and Apps Script v1.7.2 use the same Turnstile workflow. Coordinate the Apps Script deployment with the Coolify onboarding redeploy. Keep Apps Script source outside the public onboarding directory.
 
 1. In `NoCricket_Onboarding Submissions`, open **Project Settings** and add these **Script properties**:
    - `TURNSTILE_SECRET_KEY` with the secret key for the NoCrickets Onboarding widget. Keep it out of the repository and the chat.
@@ -10,3 +10,5 @@ The public forms and Apps Script v1.7 use the same Turnstile workflow. Coordinat
 4. With Alan's approval, send one clearly labeled sample submission. Verify the confirmation, one row in `Sheet1`, and one email to `hello@nocrickets.co` containing a readable `onboarding.pdf` and parseable `bot-config.json`. Review the `Backup status` column for delivery failures. A saved row remains a successful submission if the backup email fails.
 
 Both forms offer a local JSON download when the save cannot be confirmed. Verification keys are excluded from the download and backup email.
+
+The forms display a short diagnostic code on failure. `BROWSER-CHECK` and `TOKEN-REJECTED` indicate verification failures. `GOOGLE-REQUEST` or `GOOGLE-REPLY` means the form could not confirm the result. `FORM-DATA`, `VERIFY-SERVICE`, `SHEET-OPEN`, `SHEET-WRITE`, and `ROW-CHECK` identify the server step that stopped. The codes exclude customer answers and raw error messages.

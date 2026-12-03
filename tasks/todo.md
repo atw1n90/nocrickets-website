@@ -204,3 +204,4 @@
 - [x] Distinguish browser verification, server verification, and unconfirmed saves in both languages.
 - [x] Verify each failure keeps the local recovery download available.
 - [ ] Verify the failure message on the live form after the manual onboarding redeploy.
+- [ ] Verify the public diagnostic code on the next approved live test after both updates deploy.

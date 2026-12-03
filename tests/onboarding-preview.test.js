@@ -18,7 +18,7 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     const endpoint = script.match(/^const SCRIPT_URL = .+;$/m)[0];
     const translations = script.slice(script.indexOf('const T ='), script.indexOf('let currentLang ='));
     for (const lang of ['en', 'es']) {
-      for (const outcome of ['saved', 'saved-without-email', 'rejected', 'http-error', 'challenge-error', 'verification-rejected']) {
+      for (const outcome of ['saved', 'saved-without-email', 'rejected', 'http-error', 'challenge-error', 'verification-rejected', 'sheet-write', 'unrecognized-code']) {
         const saved = outcome.startsWith('saved');
         const elements = {
           'btn-submit': { style: {} },
@@ -57,7 +57,11 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
               ok: outcome !== 'http-error',
               json: async () => saved
                 ? { status: 'ok', row: 2, backupSent: outcome === 'saved' }
-                : { status: 'error', reason: outcome === 'verification-rejected' ? 'verification' : undefined }
+                : {
+                  status: 'error',
+                  reason: outcome === 'verification-rejected' ? 'verification' : undefined,
+                  code: { 'sheet-write': 'SHEET-WRITE', 'unrecognized-code': 'private-server-detail' }[outcome]
+                }
             };
           }
         });
@@ -88,7 +92,13 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
             'verification-rejected': 'verificationRejected'
           }[outcome] || 'submitError';
           assert.equal(error.dataset.message, expectedKey);
-          assert.equal(error.textContent, vm.runInContext(`T.${lang}.${expectedKey}`, sandbox));
+          const expectedCode = {
+            'http-error': 'GOOGLE-REQUEST',
+            'challenge-error': 'BROWSER-CHECK',
+            'verification-rejected': 'TOKEN-REJECTED',
+            'sheet-write': 'SHEET-WRITE'
+          }[outcome] || 'GOOGLE-REPLY';
+          assert.equal(error.textContent, vm.runInContext(`T.${lang}.${expectedKey}`, sandbox) + ` (${expectedCode})`);
           assert.ok(error.textContent);
         }
       }

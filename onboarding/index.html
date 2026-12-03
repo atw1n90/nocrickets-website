@@ -1466,6 +1466,7 @@ function applyLang(lang) {
   const submissionError = document.getElementById('submission-error');
   if (submissionError?.dataset.message) {
     submissionError.textContent = t[submissionError.dataset.message];
+    if (submissionError.dataset.code) submissionError.textContent += ` (${submissionError.dataset.code})`;
   }
 
   // Update placeholders
@@ -1932,6 +1933,7 @@ async function handleSubmit(e) {
   const submissionError = document.getElementById('submission-error');
   submissionError.hidden = true;
   let errorMessage = 'submitError';
+  let errorCode = 'FORM-PREP';
   try {
     const formData = collectFormData();
     formData.selectedPlan = selectedPlan.value;
@@ -1961,17 +1963,23 @@ async function handleSubmit(e) {
     const downloadButton = document.getElementById('download-answers');
     downloadButton.onclick = () => downloadOnboardingAnswers(formData);
     errorMessage = 'verificationError';
+    errorCode = 'BROWSER-CHECK';
     const turnstileToken = await verifyOnboardingVisitor(currentLang);
     errorMessage = 'submitError';
+    errorCode = 'GOOGLE-REQUEST';
     const response = await fetch(SCRIPT_URL, {
       method: 'POST',
       body: JSON.stringify({ ...formData, submissionId, turnstileToken }),
       signal: AbortSignal.timeout(60000)
     });
     if (!response.ok) throw new Error('Questionnaire submission failed');
+    errorCode = 'GOOGLE-REPLY';
     const result = await response.json();
     if (result.status === 'error' && result.reason === 'verification') {
       errorMessage = 'verificationRejected';
+      errorCode = 'TOKEN-REJECTED';
+    } else if (result.status === 'error' && ['FORM-DATA', 'VERIFY-SERVICE', 'SHEET-OPEN', 'SHEET-WRITE', 'ROW-CHECK'].includes(result.code)) {
+      errorCode = result.code;
     }
     if (result.status !== 'ok' || !Number.isInteger(result.row) || result.row < 2) {
       throw new Error('Questionnaire save not confirmed');
@@ -1987,7 +1995,8 @@ async function handleSubmit(e) {
     const downloadButton = document.getElementById('download-answers');
     if (downloadButton.onclick) downloadButton.hidden = false;
     submissionError.dataset.message = errorMessage;
-    submissionError.textContent = T[currentLang][errorMessage];
+    submissionError.dataset.code = errorCode;
+    submissionError.textContent = `${T[currentLang][errorMessage]} (${errorCode})`;
     submissionError.hidden = false;
   }
 }

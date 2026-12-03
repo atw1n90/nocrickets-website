@@ -22,6 +22,12 @@ test('Apps Script verifies before saving and attaches the PDF and exact bot JSON
   };
   const rows = [['Timestamp', 'bizName']];
   const emails = [];
+  const errors = [];
+  let dropWrite = false;
+  let verifyUnavailable = false;
+  let sheetUnavailable = false;
+  let writeUnavailable = false;
+  let pdfFails = false;
   let sheetOpens = 0;
   let mailFails = false;
   let hostname = 'wrong.example';
@@ -29,7 +35,11 @@ test('Apps Script verifies before saving and attaches the PDF and exact bot JSON
     getLastColumn: () => rows[0].length,
     getMaxColumns: () => 100,
     getLastRow: () => rows.length,
-    appendRow: row => rows.push(row),
+    appendRow: row => {
+      if (writeUnavailable) throw Error('mock write failure');
+      if (!dropWrite) rows.push(row);
+    },
+    getSheetId: () => 0,
     getRange(row, column, count = 1, width = 1) {
       return {
         getValues: () => [Array.from({ length: width }, (_, i) => rows[row - 1]?.[column - 1 + i] ?? '')],
@@ -49,12 +59,13 @@ test('Apps Script verifies before saving and attaches the PDF and exact bot JSON
     }
   };
   const context = vm.createContext({
-    console: { error() {} },
+    console: { error: message => errors.push(message), info() {} },
     PropertiesService: {
       getScriptProperties: () => ({ getProperty: key => key === 'TURNSTILE_SECRET_KEY' ? 'mock-secret' : 'mock-sheet-id' })
     },
     UrlFetchApp: {
       fetch(url, request) {
+        if (verifyUnavailable) throw Error('mock verification access failure');
         assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
         assert.equal(request.payload.secret, 'mock-secret');
         assert.equal(request.payload.response, 'mock-token');
@@ -63,6 +74,7 @@ test('Apps Script verifies before saving and attaches the PDF and exact bot JSON
     },
     SpreadsheetApp: {
       openById(id) {
+        if (sheetUnavailable) throw Error('mock spreadsheet access failure');
         assert.equal(id, 'mock-sheet-id');
         sheetOpens++;
         return { getSheetByName: name => name === 'Sheet1' ? sheet : null };
@@ -74,7 +86,7 @@ test('Apps Script verifies before saving and attaches the PDF and exact bot JSON
       newBlob(content, type, name) {
         return {
           content, type, name,
-          getAs(mime) { this.type = mime; return this; },
+          getAs(mime) { if (pdfFails) throw Error('mock'); this.type = mime; return this; },
           setName(value) { this.name = value; return this; }
         };
       }
@@ -104,4 +116,28 @@ test('Apps Script verifies before saving and attaches the PDF and exact bot JSON
   data.submissionId = '12345678-1111-4111-8111-123456789abd';
   assert.deepEqual(submit(), { status: 'ok', row: 3, backupSent: false });
   assert.equal(rows[2][rows[0].indexOf('Backup status')], 'Failed');
+  assert.ok(errors.includes('Onboarding backup failed during MailApp.sendEmail'));
+
+  mailFails = false;
+  pdfFails = true;
+  data.submissionId = '12345678-1111-4111-8111-123456789abe';
+  assert.deepEqual(submit(), { status: 'ok', row: 4, backupSent: false });
+  assert.ok(errors.includes('Onboarding backup failed during attachment creation'));
+
+  dropWrite = true;
+  data.submissionId = '12345678-1111-4111-8111-123456789abf';
+  assert.deepEqual(submit(), { status: 'error', code: 'ROW-CHECK' });
+  assert.equal(rows.length, 4);
+  assert.equal(emails.length, 1);
+  assert.ok(errors.includes('Onboarding row could not be verified after append'));
+
+  verifyUnavailable = true;
+  assert.deepEqual(submit(), { status: 'error', code: 'VERIFY-SERVICE' });
+  verifyUnavailable = false;
+  sheetUnavailable = true;
+  assert.deepEqual(submit(), { status: 'error', code: 'SHEET-OPEN' });
+  sheetUnavailable = false;
+  writeUnavailable = true;
+  assert.deepEqual(submit(), { status: 'error', code: 'SHEET-WRITE' });
+  assert.deepEqual(context.doPost({ postData: { contents: '{' } }), { status: 'error', code: 'FORM-DATA' });
 });
