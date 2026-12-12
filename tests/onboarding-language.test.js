@@ -22,7 +22,7 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     const orderFields = [
       'brand-hours', 'legal-identity', 'l-bg-book', 'l-bg-capture', 'l-bg-faq', 'l-bg-all',
       'biz-description', 'webhook-source', 'booking-subdomain', 'white-label-domain',
-      'custom-lead-fields', 'urgent-examples', 'urgent-action',
+      'custom-lead-fields', 'urgent-examples', 'urgent-action', 'popular-products', 'supported-brands',
       ...Array.from({ length: 10 }, (_, index) => ['faq-q-' + (index + 1), 'faq-a-' + (index + 1)]).flat(),
     ];
     const button = { classList: { toggle() {} } };
@@ -46,7 +46,11 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
       'rule-inventory-label': ['Do not guarantee inventory', 'No garantizar la disponibilidad de productos'],
       'rule-compat-label': ['Do not guarantee compatibility', 'No garantizar la compatibilidad'],
       'rule-payment-label': ['Do not finalize payment in chat', 'No finalizar pagos en el chat'],
-      'rule-diagnosis-label': ['Do not diagnose mechanical or product problems', 'No diagnosticar problemas mecánicos ni de producto'],
+      'rule-diagnosis-label': ['Do not diagnose product issues', 'No diagnosticar problemas del producto'],
+      'of-vbrand-label': ['Product brand', 'Marca del producto'],
+      'of-vmodel-label': ['Model or variant', 'Modelo o variante'],
+      'of-vyear-label': ['Size, color, or other specifications', 'Talla, color u otras especificaciones'],
+      'of-vin-label': ['SKU or product reference (optional)', 'SKU o referencia del producto (opcional)'],
       'rule-human-label': ['An advisor confirms the final order details', 'Un asesor confirma los detalles finales del pedido'],
     };
     const fields = {
@@ -84,7 +88,9 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     const initialEmail = email.value;
     assert.ok(initialEmail);
     for (const [id, [english]] of Object.entries(translatedOrderOptions)) assert.equal(fields[id].innerHTML, english, id);
-    assert.match(categories.placeholder, /^Filters/);
+    assert.match(categories.placeholder, /^Home goods/);
+    assert.match(fields['popular-products'].placeholder, /^Reusable bottle/);
+    assert.match(fields['supported-brands'].placeholder, /^List the brands/);
     assert.match(orderConfirmation.value, /^Your request/);
     assert.equal(fields['brand-hours'].innerHTML, 'open 24 hours');
     assert.equal(sandbox.document.documentElement.lang, 'en');
@@ -102,7 +108,9 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     assert.notEqual(monday.cells[0].textContent, initialDay);
     assert.notEqual(email.value, initialEmail);
     for (const [id, [, spanish]] of Object.entries(translatedOrderOptions)) assert.equal(fields[id].innerHTML, spanish, id);
-    assert.match(categories.placeholder, /^Filtros/);
+    assert.match(categories.placeholder, /^Artículos para el hogar/);
+    assert.match(fields['popular-products'].placeholder, /^Botella reutilizable/);
+    assert.match(fields['supported-brands'].placeholder, /^Escribe las marcas/);
     assert.equal(sandbox.document.documentElement.lang, 'es');
     assert.equal(sandbox.document.title, 'NoCrickets — Formulario de registro');
     const validate = (type, validity) => {

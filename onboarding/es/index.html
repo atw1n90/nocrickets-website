@@ -571,7 +571,7 @@
           <input type="radio" name="bot-type" value="order_intake" id="bt-order" style="margin-top:3px;" onchange="handleBotTypeChange()">
           <div>
             <div id="bt-order-label" style="font-weight:700;font-size:15px;">Order Intake Bot</div>
-            <div id="bt-order-desc" style="font-size:13px;color:var(--color-text-muted);">Collects product/part orders and routes them to a team member for confirmation</div>
+            <div id="bt-order-desc" style="font-size:13px;color:var(--color-text-muted);">Collects product orders and sends them to a team member for confirmation</div>
           </div>
         </label>
         <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;padding:14px 16px;border:2px solid #2E3252;border-radius:8px;transition:border-color 0.2s;">
@@ -596,18 +596,18 @@
       <div class="field">
         <label for="product-categories" id="l-product-categories">Product Categories</label>
         <div class="field-hint" id="h-product-categories">Main categories your store carries</div>
-        <textarea id="product-categories" rows="3" placeholder="Filters, Brakes, Suspension, Engine, Electrical, Lights &amp; Accessories"></textarea>
+        <textarea id="product-categories" rows="3" placeholder="Artículos para el hogar, útiles de oficina, ropa, accesorios"></textarea>
       </div>
 
       <div class="field">
         <label for="popular-products" id="l-popular-products">Popular / Sample Products</label>
         <div class="field-hint" id="h-popular-products">One product per line. Include reference price if available.</div>
-        <textarea id="popular-products" rows="5" placeholder="Filtro de aceite Cummins ISX — 95000 COP&#10;Bandas de freno para tractocamión — 280000 COP&#10;Alternador 12V camión pesado — 890000 COP"></textarea>
+        <textarea id="popular-products" rows="5" placeholder="Botella reutilizable — [precio]&#10;Lámpara de escritorio — [precio]&#10;Bolsa de algodón — [precio]"></textarea>
       </div>
 
       <div class="field">
-        <label for="supported-brands" id="l-supported-brands">Supported Brands / Vehicle Brands</label>
-        <textarea id="supported-brands" rows="2" placeholder="Kenworth, Freightliner, International, Mack, Hino, Foton, JAC, Mercedes-Benz, Volvo, Scania"></textarea>
+        <label for="supported-brands" id="l-supported-brands">Marcas con las que trabajas</label>
+        <textarea id="supported-brands" rows="2" placeholder="Escribe las marcas que vendes o con las que trabajas, una por línea."></textarea>
       </div>
 
       <div class="field">
@@ -662,12 +662,12 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Customer name" checked> <span id="of-name-label">Customer name</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="WhatsApp / phone" checked> <span id="of-phone-label">WhatsApp / phone</span></label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Product or part needed" checked> <span id="of-product-label">Product or part needed</span></label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Requested product" checked> <span id="of-product-label">Requested product</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Quantity" checked> <span id="of-qty-label">Quantity</span></label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Vehicle brand" checked> <span id="of-vbrand-label">Vehicle / equipment brand</span></label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Vehicle model" checked> <span id="of-vmodel-label">Vehicle / equipment model</span></label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Vehicle year" checked> <span id="of-vyear-label">Vehicle / equipment year</span></label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="VIN or plate (optional)"> <span id="of-vin-label">VIN or plate (optional)</span></label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Product brand" checked> <span id="of-vbrand-label">Product brand</span></label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Model or variant" checked> <span id="of-vmodel-label">Model or variant</span></label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Size, color, or other specifications" checked> <span id="of-vyear-label">Size, color, or other specifications</span></label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="SKU or product reference (optional)"> <span id="of-vin-label">SKU or product reference (optional)</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Pickup or delivery preference" checked> <span id="of-fulfillment-label">Pickup / delivery preference</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Delivery city or address"> <span id="of-address-label">Delivery city / address if delivery</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="order-fields" value="Notes"> <span id="of-notes-label">Notes</span></label>
@@ -677,7 +677,7 @@
       <div class="field">
         <label for="fulfillment-message" id="l-fulfillment-message">Fulfillment / Success Message</label>
         <div class="field-hint" id="h-fulfillment-message">What the bot tells the customer after their order is submitted</div>
-        <textarea id="fulfillment-message" rows="4" placeholder="Tu solicitud será agregada a la lista de pedidos. Un asesor te contactará por WhatsApp para confirmar disponibilidad, compatibilidad, precio final, entrega o recogida y método de pago.">Tu solicitud será agregada a la lista de pedidos. Un asesor te contactará por WhatsApp para confirmar disponibilidad, compatibilidad, precio final, entrega o recogida y método de pago.</textarea>
+        <textarea id="fulfillment-message" rows="4" placeholder="Tu solicitud será agregada a la lista de pedidos. Un asesor te contactará por WhatsApp para confirmar disponibilidad, detalles, precio final, entrega o recogida y método de pago.">Tu solicitud será agregada a la lista de pedidos. Un asesor te contactará por WhatsApp para confirmar disponibilidad, detalles, precio final, entrega o recogida y método de pago.</textarea>
       </div>
 
       <div class="field">
@@ -687,7 +687,7 @@
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" id="rule-no-inventory-guarantee" name="order-rules" value="Do not guarantee inventory" checked> <span id="rule-inventory-label">No garantizar la disponibilidad de productos</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" id="rule-no-compatibility-guarantee" name="order-rules" value="Do not guarantee compatibility" checked> <span id="rule-compat-label">No garantizar la compatibilidad</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" id="rule-no-payment-finalization" name="order-rules" value="Do not finalize payment in chat" checked> <span id="rule-payment-label">No finalizar pagos en el chat</span></label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" id="rule-no-diagnosis" name="order-rules" value="Do not diagnose mechanical or product problems" checked> <span id="rule-diagnosis-label">No diagnosticar problemas mecánicos ni de producto</span></label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" id="rule-no-diagnosis" name="order-rules" value="Do not diagnose product issues" checked> <span id="rule-diagnosis-label">No diagnosticar problemas del producto</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" id="rule-human-confirms" name="order-rules" value="Human advisor confirms final order details" checked> <span id="rule-human-label">Un asesor confirma los detalles finales del pedido</span></label>
         </div>
       </div>
@@ -830,7 +830,7 @@
       </div>
       <div class="field">
         <label for="custom-lead-fields" id="l-custom-lead-fields">Other fields to collect</label>
-        <input type="text" id="custom-lead-fields" placeholder="Example: vehicle type, vehicle year, preferred contact time…">
+        <input type="text" id="custom-lead-fields" placeholder="Ejemplo: horario preferido de contacto, referencia del pedido, indicaciones de entrega…">
       </div>
     </div>
   </div>
@@ -1093,7 +1093,7 @@ const T = {
     webhookSourcePlaceholder: "A&A Beauty Bot",
     bookingSubdomainPlaceholder: "booking-clientname.nocrickets.co",
     whiteLabelDomainPlaceholder: "booking.clientdomain.com",
-    customLeadPlaceholder: "Example: vehicle type, vehicle year, preferred contact time…",
+    customLeadPlaceholder: "Example: preferred contact time, order reference, delivery instructions…",
     urgentExamplesPlaceholder: "Example: severe pain, gas smell, burst pipe…",
     urgentActionPlaceholder: "Example: collect phone and tell them to call immediately…",
     pageTitle: "NoCrickets — Client Onboarding",
@@ -1101,7 +1101,7 @@ const T = {
     faqAnswerPlaceholder: "Approved answer",
     opensPlaceholder: "9:00 AM",
     closesPlaceholder: "6:00 PM",
-    orderConfirmationDefault: "Your request will be added to the order list. An advisor will contact you on WhatsApp to confirm availability, compatibility, final price, delivery or pickup, and payment method.",
+    orderConfirmationDefault: "Your request will be added to the order list. An advisor will contact you on WhatsApp to confirm availability, details, final price, delivery or pickup, and payment method.",
     heroTitle: 'Client Onboarding Questionnaire',
     heroSub: "Help us build a custom AI chatbot tailored to your business. Complete this form and we'll take care of the rest.",
     requiredNote: 'Fields marked with * are required',
@@ -1199,12 +1199,12 @@ We look forward to hearing from you!
     botTypeTitle:'Bot Type', botTypeHelper:'Select the type of bot that best describes what this client needs.',
     btServiceLabel:'Service / Lead Capture Bot', btServiceDesc:'Captures contact info and qualifies leads for service businesses',
     btBookingLabel:'Booking / Appointment Bot', btBookingDesc:'Guides customers to book appointments online or request a callback',
-    btOrderLabel:'Order Intake Bot', btOrderDesc:'Collects product/part orders and routes them to a team member for confirmation',
+    btOrderLabel:'Order Intake Bot', btOrderDesc:'Collects product orders and sends them to a team member for confirmation',
     btFaqLabel:'FAQ / Info Assistant', btFaqDesc:'Answers questions about the business and directs visitors - no bookings or orders',
     orderIntakeTitle:'Order Intake Setup',
     lProductCategories:'Product Categories', hProductCategories:'Main categories your store carries',
     lPopularProducts:'Popular / Sample Products', hPopularProducts:'One product per line. Include reference price if available.',
-    lSupportedBrands:'Supported Brands / Vehicle Brands',
+    lSupportedBrands:'Brands You Sell or Work With',
     lFulfillmentOptions:'Fulfillment Options',
     lDeliveryAreas:'Delivery / Service Areas',
     lPaymentMethods:'Payment Methods Accepted',
@@ -1222,18 +1222,19 @@ We look forward to hearing from you!
     ruleInventory:"Do not guarantee inventory",
     ruleCompatibility:"Do not guarantee compatibility",
     rulePayment:"Do not finalize payment in chat",
-    ruleDiagnosis:"Do not diagnose mechanical or product problems",
+    ruleDiagnosis:"Do not diagnose product issues",
     ruleHuman:"An advisor confirms the final order details",
-    orderCategoriesPlaceholder:"Filters, brakes, suspension, engine, electrical, lights and accessories",
-    orderProductsPlaceholder:"Cummins ISX oil filter — 95,000 COP\nHeavy truck brake shoes — 280,000 COP\nHeavy truck 12V alternator — 890,000 COP",
+    orderCategoriesPlaceholder:"Home goods, office supplies, clothing, accessories",
+    orderProductsPlaceholder:"Reusable bottle — [price]\nDesk lamp — [price]\nCotton tote bag — [price]",
+    orderBrandsPlaceholder:"List the brands you sell or work with, one per line.",
     orderDeliveryPlaceholder:"Neiva, Rivera, Palermo, Campoalegre, Huila. National shipping depending on the carrier.",
     lOrderFields:'Order Fields to Collect',
     lFulfillmentMessage:'Fulfillment / Success Message', hFulfillmentMessage:'What the bot tells the customer after their order is submitted',
     lOrderRules:'Order Bot Rules', hOrderRules:'Pre-checked rules written into the bot instructions. Uncheck only if not applicable.',
     lPhotoHandling:'Photo Handling',
-    ofName:'Customer name', ofPhone:'WhatsApp / phone', ofProduct:'Product or part needed',
-    ofQty:'Quantity', ofVbrand:'Vehicle / equipment brand', ofVmodel:'Vehicle / equipment model',
-    ofVyear:'Vehicle / equipment year', ofVin:'VIN or plate (optional)',
+    ofName:'Customer name', ofPhone:'WhatsApp / phone', ofProduct:'Requested product',
+    ofQty:'Quantity', ofVbrand:'Product brand', ofVmodel:'Model or variant',
+    ofVyear:'Size, color, or other specifications', ofVin:'SKU or product reference (optional)',
     ofFulfillment:'Pickup / delivery preference', ofAddress:'Delivery city / address if delivery',
     ofNotes:'Notes', phWa:'Customer can send photos by WhatsApp', phNo:'Bot should not mention photos',
   },
@@ -1247,7 +1248,7 @@ We look forward to hearing from you!
     webhookSourcePlaceholder: "Bot de A&A Beauty",
     bookingSubdomainPlaceholder: "booking-nombredelcliente.nocrickets.co",
     whiteLabelDomainPlaceholder: "reservas.dominiodelcliente.com",
-    customLeadPlaceholder: "Ejemplo: tipo de vehículo, año del vehículo, horario preferido de contacto…",
+    customLeadPlaceholder: "Ejemplo: horario preferido de contacto, referencia del pedido, indicaciones de entrega…",
     urgentExamplesPlaceholder: "Ejemplo: dolor intenso, olor a gas, tubería rota…",
     urgentActionPlaceholder: "Ejemplo: pedir el teléfono e indicar al cliente que llame de inmediato…",
     pageTitle: "NoCrickets — Formulario de registro",
@@ -1255,7 +1256,7 @@ We look forward to hearing from you!
     faqAnswerPlaceholder: "Respuesta aprobada",
     opensPlaceholder: "9:00 a. m.",
     closesPlaceholder: "6:00 p. m.",
-    orderConfirmationDefault: "Tu solicitud será agregada a la lista de pedidos. Un asesor te contactará por WhatsApp para confirmar disponibilidad, compatibilidad, precio final, entrega o recogida y método de pago.",
+    orderConfirmationDefault: "Tu solicitud será agregada a la lista de pedidos. Un asesor te contactará por WhatsApp para confirmar disponibilidad, detalles, precio final, entrega o recogida y método de pago.",
     heroTitle:'Cuestionario de Incorporación',
     heroSub:'Ayúdanos a construir un chatbot de IA personalizado para tu negocio. Completa este formulario y nosotros nos encargamos del resto.',
     requiredNote:'Los campos marcados con * son obligatorios',
@@ -1353,12 +1354,12 @@ Nos encantaría ayudarte con [servicio]. Esto es lo que puedes esperar de nosotr
     botTypeTitle:'Tipo de Bot', botTypeHelper:'Selecciona el tipo de bot que mejor describe lo que necesita este cliente.',
     btServiceLabel:'Bot de servicios / Captación de contactos', btServiceDesc:'Captura informacion de contacto y califica prospectos para negocios de servicios',
     btBookingLabel:'Bot de Reservas / Citas', btBookingDesc:'Guia a los clientes para reservar citas en linea o solicitar una devolucion de llamada',
-    btOrderLabel:'Bot de Pedidos', btOrderDesc:'Recopila pedidos de productos o repuestos y los envia a un asesor para confirmacion',
+    btOrderLabel:'Bot de Pedidos', btOrderDesc:'Recopila pedidos de productos y los envía a un asesor para su confirmación',
     btFaqLabel:'Asistente de Preguntas Frecuentes', btFaqDesc:'Responde preguntas sobre el negocio y orienta a los visitantes - sin reservas ni pedidos',
     orderIntakeTitle:'Configuración de pedidos',
     lProductCategories:'Categorías de productos', hProductCategories:'Principales categorías que maneja tu tienda',
     lPopularProducts:'Productos Populares / Ejemplos', hPopularProducts:'Un producto por línea. Incluye el precio de referencia si está disponible.',
-    lSupportedBrands:'Marcas compatibles / marcas de vehículos',
+    lSupportedBrands:'Marcas con las que trabajas',
     lFulfillmentOptions:'Opciones de entrega',
     lDeliveryAreas:'Áreas de entrega / cobertura',
     lPaymentMethods:'Métodos de pago aceptados',
@@ -1376,18 +1377,19 @@ Nos encantaría ayudarte con [servicio]. Esto es lo que puedes esperar de nosotr
     ruleInventory:"No garantizar la disponibilidad de productos",
     ruleCompatibility:"No garantizar la compatibilidad",
     rulePayment:"No finalizar pagos en el chat",
-    ruleDiagnosis:"No diagnosticar problemas mecánicos ni de producto",
+    ruleDiagnosis:"No diagnosticar problemas del producto",
     ruleHuman:"Un asesor confirma los detalles finales del pedido",
-    orderCategoriesPlaceholder:"Filtros, frenos, suspensión, motor, sistema eléctrico, luces y accesorios",
-    orderProductsPlaceholder:"Filtro de aceite Cummins ISX — 95.000 COP\nBandas de freno para tractocamión — 280.000 COP\nAlternador de 12 V para camión pesado — 890.000 COP",
+    orderCategoriesPlaceholder:"Artículos para el hogar, útiles de oficina, ropa, accesorios",
+    orderProductsPlaceholder:"Botella reutilizable — [precio]\nLámpara de escritorio — [precio]\nBolsa de algodón — [precio]",
+    orderBrandsPlaceholder:"Escribe las marcas que vendes o con las que trabajas, una por línea.",
     orderDeliveryPlaceholder:"Neiva, Rivera, Palermo, Campoalegre, Huila. Envíos nacionales según la transportadora.",
     lOrderFields:'Campos a recopilar en el pedido',
     lFulfillmentMessage:'Mensaje de confirmación del pedido', hFulfillmentMessage:'Lo que el bot le dice al cliente después de enviar su pedido',
     lOrderRules:'Reglas del bot de pedidos', hOrderRules:'Estas reglas se incluyen en las instrucciones del bot. Desmarca solo las que no apliquen.',
     lPhotoHandling:'Manejo de fotos',
-    ofName:'Nombre del cliente', ofPhone:'WhatsApp / teléfono', ofProduct:'Producto o pieza necesaria',
-    ofQty:'Cantidad', ofVbrand:'Marca del vehículo / equipo', ofVmodel:'Modelo del vehículo / equipo',
-    ofVyear:'Año del vehículo / equipo', ofVin:'VIN o placa (opcional)',
+    ofName:'Nombre del cliente', ofPhone:'WhatsApp / teléfono', ofProduct:'Producto solicitado',
+    ofQty:'Cantidad', ofVbrand:'Marca del producto', ofVmodel:'Modelo o variante',
+    ofVyear:'Talla, color u otras especificaciones', ofVin:'SKU o referencia del producto (opcional)',
     ofFulfillment:'Preferencia de recogida / entrega', ofAddress:'Ciudad / dirección de entrega si aplica',
     ofNotes:'Notas', phWa:'El cliente puede enviar fotos por WhatsApp', phNo:'El bot no debe mencionar fotos',
   }
@@ -1582,6 +1584,7 @@ function applyLang(lang) {
     'faq-textarea': t.lFaqPh,
     'product-categories': t.orderCategoriesPlaceholder,
     'popular-products': t.orderProductsPlaceholder,
+    'supported-brands': t.orderBrandsPlaceholder,
     'delivery-areas': t.orderDeliveryPlaceholder,
   };
   Object.entries(phs).forEach(([id, val]) => {
