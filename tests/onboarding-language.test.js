@@ -22,7 +22,7 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     const orderFields = [
       'brand-hours', 'legal-identity', 'l-bg-book', 'l-bg-capture', 'l-bg-faq', 'l-bg-all',
       'biz-description', 'webhook-source', 'booking-subdomain', 'white-label-domain',
-      'custom-lead-fields', 'urgent-examples', 'urgent-action', 'popular-products', 'supported-brands',
+      'custom-lead-fields', 'urgent-examples', 'urgent-action', 'popular-products', 'supported-brands', 'other-payment-methods',
       ...Array.from({ length: 10 }, (_, index) => ['faq-q-' + (index + 1), 'faq-a-' + (index + 1)]).flat(),
     ];
     const button = { classList: { toggle() {} } };
@@ -33,6 +33,7 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
       'pm-cash-label': ['Cash', 'Efectivo'],
       'pm-transfer-label': ['Bank transfer', 'Transferencia bancaria'],
       'pm-card-label': ['Card', 'Tarjeta'],
+      'l-other-payment-methods': ['Other payment methods (optional)', 'Otros métodos de pago (opcional)'],
       'pm-on-delivery-label': ['Cash on delivery, if available', 'Pago contraentrega, si aplica'],
       'ph-record-label': [
         'The bot records the payment preference and an advisor confirms it later',
@@ -85,6 +86,7 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     });
     vm.runInContext(script.slice(start, end), sandbox);
     sandbox.setLang('en');
+    fields['other-payment-methods'].value = 'Mobile wallet, Local transfer';
     const initialEmail = email.value;
     assert.ok(initialEmail);
     for (const [id, [english]] of Object.entries(translatedOrderOptions)) assert.equal(fields[id].innerHTML, english, id);
@@ -109,6 +111,8 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     assert.notEqual(email.value, initialEmail);
     for (const [id, [, spanish]] of Object.entries(translatedOrderOptions)) assert.equal(fields[id].innerHTML, spanish, id);
     assert.match(categories.placeholder, /^Artículos para el hogar/);
+    assert.equal(fields['other-payment-methods'].placeholder, 'Escribe los nombres separados por comas');
+    assert.equal(fields['other-payment-methods'].value, 'Mobile wallet, Local transfer');
     assert.match(fields['popular-products'].placeholder, /^Botella reutilizable/);
     assert.match(fields['supported-brands'].placeholder, /^Escribe las marcas/);
     assert.equal(sandbox.document.documentElement.lang, 'es');
@@ -155,5 +159,30 @@ for (const file of ['onboarding/index.html', 'onboarding/es/index.html']) {
     sandbox.setLang('es');
     assert.equal(email.value, '');
     assert.equal(services.rows.length, 0);
+  });
+
+  test(file + ' saves optional regional methods alongside selected payment methods', () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
+    const collector = html.match(/function collectFormData\(\) \{[^]*?\n}/)[0];
+    assert.doesNotMatch(html, /name="payment-methods" value="(?:Nequi|Daviplata)"/);
+    const other = { value: '  Mobile wallet, , Local transfer  ' };
+    const standard = [{ value: 'Efectivo' }, { value: 'Tarjeta' }];
+    const sandbox = vm.createContext({
+      T: { en: { days: [] } },
+      currentLang: 'en',
+      document: {
+        getElementById: id => id === 'other-payment-methods' ? other : { value: '' },
+        querySelector: () => null,
+        querySelectorAll: selector => selector === 'input[name="payment-methods"]:checked' ? standard : [],
+      },
+    });
+    vm.runInContext(collector, sandbox);
+    assert.equal(sandbox.collectFormData().paymentMethods, 'Efectivo, Tarjeta, Mobile wallet, Local transfer');
+    standard.length = 0;
+    assert.equal(sandbox.collectFormData().paymentMethods, 'Mobile wallet, Local transfer');
+    other.value = ' , ';
+    assert.equal(sandbox.collectFormData().paymentMethods, '');
+    standard.push({ value: 'Tarjeta' });
+    assert.equal(sandbox.collectFormData().paymentMethods, 'Tarjeta');
   });
 }

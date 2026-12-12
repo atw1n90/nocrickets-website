@@ -635,10 +635,12 @@
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="payment-methods" value="Efectivo"> <span id="pm-cash-label">Efectivo</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="payment-methods" value="Transferencia"> <span id="pm-transfer-label">Transferencia bancaria</span></label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="payment-methods" value="Nequi"> <span>Nequi</span></label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="payment-methods" value="Daviplata"> <span>Daviplata</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="payment-methods" value="Tarjeta"> <span id="pm-card-label">Tarjeta</span></label>
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-dim);"><input type="checkbox" name="payment-methods" value="Contraentrega si aplica"> <span id="pm-on-delivery-label">Pago contraentrega, si aplica</span></label>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="other-payment-methods" id="l-other-payment-methods">Otros métodos de pago (opcional)</label>
+          <input type="text" id="other-payment-methods" placeholder="Escribe los nombres separados por comas">
         </div>
       </div>
 
@@ -1216,6 +1218,8 @@ We look forward to hearing from you!
     pmTransfer:"Bank transfer",
     pmCard:"Card",
     pmOnDelivery:"Cash on delivery, if available",
+    lOtherPaymentMethods:"Other payment methods (optional)",
+    otherPaymentMethodsPlaceholder:"Enter names separated by commas",
     phRecord:"The bot records the payment preference and an advisor confirms it later",
     phNoAsk:"The bot does not ask for a payment method",
     phIfAsked:"The bot explains payment methods only when asked",
@@ -1371,6 +1375,8 @@ Nos encantaría ayudarte con [servicio]. Esto es lo que puedes esperar de nosotr
     pmTransfer:"Transferencia bancaria",
     pmCard:"Tarjeta",
     pmOnDelivery:"Pago contraentrega, si aplica",
+    lOtherPaymentMethods:"Otros métodos de pago (opcional)",
+    otherPaymentMethodsPlaceholder:"Escribe los nombres separados por comas",
     phRecord:"El bot solo registra la preferencia de pago. Un asesor la confirma después.",
     phNoAsk:"El bot no pregunta por el método de pago",
     phIfAsked:"El bot informa sobre los métodos de pago solo si el cliente pregunta",
@@ -1505,6 +1511,7 @@ function applyLang(lang) {
     'pm-transfer-label': t.pmTransfer,
     'pm-card-label': t.pmCard,
     'pm-on-delivery-label': t.pmOnDelivery,
+    'l-other-payment-methods': t.lOtherPaymentMethods,
     'ph-record-label': t.phRecord,
     'ph-noask-label': t.phNoAsk,
     'ph-ifasked-label': t.phIfAsked,
@@ -1586,6 +1593,7 @@ function applyLang(lang) {
     'popular-products': t.orderProductsPlaceholder,
     'supported-brands': t.orderBrandsPlaceholder,
     'delivery-areas': t.orderDeliveryPlaceholder,
+    'other-payment-methods': t.otherPaymentMethodsPlaceholder,
   };
   Object.entries(phs).forEach(([id, val]) => {
     const el = document.getElementById(id);
@@ -1964,6 +1972,8 @@ function collectFormData() {
 
   const getRadio = (name) => { const c = document.querySelector(`input[name="${name}"]:checked`); return c ? c.value : ''; };
   const getCheckboxes = (name) => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(c => c.value).join(', ');
+  const otherPaymentMethods = (document.getElementById('other-payment-methods')?.value || '')
+    .split(',').map(method => method.trim()).filter(Boolean);
   let structuredFaqs = '';
   for (let i = 1; i <= 10; i++) {
     const q = document.getElementById(`faq-q-${i}`)?.value || '';
@@ -2032,7 +2042,7 @@ function collectFormData() {
     supportedBrands: document.getElementById('supported-brands')?.value || '',
     fulfillmentOptions: getCheckboxes('fulfillment-options'),
     deliveryAreas: document.getElementById('delivery-areas')?.value || '',
-    paymentMethods: getCheckboxes('payment-methods'),
+    paymentMethods: [getCheckboxes('payment-methods'), ...otherPaymentMethods].filter(Boolean).join(', '),
     paymentHandling: getRadio('payment-handling'),
     orderFields: getCheckboxes('order-fields'),
     fulfillmentMessage: document.getElementById('fulfillment-message')?.value || '',
